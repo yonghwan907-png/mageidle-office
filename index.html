@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="직원 사무실">
+<meta name="theme-color" content="#14161c">
+<meta name="referrer" content="no-referrer">
+<title>직원 사무실</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161c'/%3E%3Crect x='12' y='34' width='40' height='6' rx='2' fill='%235a6170'/%3E%3Crect x='16' y='40' width='4' height='12' fill='%235a6170'/%3E%3Crect x='44' y='40' width='4' height='12' fill='%235a6170'/%3E%3Crect x='22' y='18' width='20' height='14' rx='2' fill='%232c313c' stroke='%238a92a3' stroke-width='2'/%3E%3Ccircle cx='48' cy='16' r='6' fill='%233ddc84'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161c'/%3E%3Crect x='12' y='34' width='40' height='6' rx='2' fill='%235a6170'/%3E%3Crect x='16' y='40' width='4' height='12' fill='%235a6170'/%3E%3Crect x='44' y='40' width='4' height='12' fill='%235a6170'/%3E%3Crect x='22' y='18' width='20' height='14' rx='2' fill='%232c313c' stroke='%238a92a3' stroke-width='2'/%3E%3Ccircle cx='48' cy='16' r='6' fill='%233ddc84'/%3E%3C/svg%3E">
+<!-- 폰 세로 화면용 직원 사무실. 인터넷 파일(CDN·웹 폰트) 없이 이 파일 하나.
+     데이터 = 주소 # 뒤 주제 이름 → ntfy.sh 에서 마지막 상태를 읽고(poll) 실시간 구독(sse). 이 파일 안에는 주제 이름·데이터가 없음. -->
+<style>
+  :root { --bg:#14161c; --panel:#1e222b; --line:#2c313c; --text:#eef0f4; --dim:#8a92a3; --green:#3ddc84; --gold:#f5c451; --red:#ff6b6b; --gray:#5a6170; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif; }
+  body { padding:calc(10px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom)); max-width:520px; margin:0 auto; }
+  header { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  h1 { font-size:20px; margin:0; letter-spacing:-0.5px; }
+  #clock { font-size:15px; color:var(--dim); font-variant-numeric:tabular-nums; margin-left:auto; }
+  #duty { display:inline-block; padding:3px 10px; border-radius:999px; font-size:14px; font-weight:bold; }
+  #duty.on { background:rgba(61,220,132,.16); color:var(--green); }
+  #duty.off { background:#2a2e37; color:var(--dim); }
+  #duty.lost { background:var(--red); color:#fff; animation:lostBlink 1.4s infinite; }
+  @keyframes lostBlink { 50% { background:#b83a3a; } }
+  #conn { width:100%; font-size:12px; color:var(--dim); margin-top:2px; }
+  #conn.bad { color:var(--gold); }
+  #lostNote { display:none; color:var(--red); font-size:13px; margin-top:6px; line-height:1.4; }
+  body.lost #lostNote { display:block; }
+
+  .plan { margin:8px 0 4px; }
+  .plan .row { display:flex; justify-content:space-between; font-size:14px; color:var(--dim); margin-bottom:4px; gap:8px; }
+  .plan .row b { color:var(--text); white-space:nowrap; }
+  .bar { height:10px; background:#2a2e37; border-radius:5px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:linear-gradient(90deg,#2fb86f,var(--green)); width:0; transition:width .6s; }
+  #leftLine { font-size:13px; color:var(--dim); margin-top:4px; }
+  #leftLine b { color:var(--gold); }
+
+  /* 조직도 */
+  #org { position:relative; margin-top:10px; padding-bottom:4px; }
+  #lines { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+  .tier { position:relative; display:flex; justify-content:center; }
+  #ceo { background:#232733; border:2px solid #3a4150; border-radius:10px; padding:5px 14px; text-align:center; min-width:52%; }
+  #ceo .who { font-size:15px; font-weight:bold; color:var(--gold); }
+  #ceo .what { font-size:12px; color:var(--dim); margin-top:1px; }
+  #leadWrap { width:88%; margin-top:22px; }
+  .rowLabel { position:relative; font-size:12px; color:var(--dim); margin:24px 0 5px; letter-spacing:1px; }
+  #rowMake { display:grid; grid-template-columns:1fr 1fr; column-gap:30px; row-gap:10px; }
+  #rowHelp { display:grid; grid-template-columns:1fr 1fr 1fr; column-gap:8px; }
+
+  .desk { position:relative; background:var(--panel); border:2px solid var(--line); border-radius:10px; padding:6px 8px 7px; min-width:0; }
+  .desk.busy { border-color:var(--green); box-shadow:0 0 0 1px rgba(61,220,132,.25); }
+  .desk.idle { opacity:.85; }
+  .desk.lost { border-color:var(--red); opacity:1; }
+  .desk .top { display:flex; align-items:center; gap:6px; min-width:0; }
+  .lamp { flex:0 0 auto; width:11px; height:11px; border-radius:50%; background:#4a505c; }
+  .busy .lamp { background:var(--green); box-shadow:0 0 8px var(--green); animation:blink 1.1s infinite; }
+  .lost .lamp { background:var(--red); box-shadow:none; animation:none; }
+  @keyframes blink { 50% { opacity:.25; box-shadow:none; } }
+  .name { font-size:15px; font-weight:bold; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mins { font-size:12px; color:var(--green); font-variant-numeric:tabular-nums; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .idle .mins { color:var(--dim); }
+  .lost .mins { color:var(--red); }
+  .task { font-size:12px; color:var(--dim); line-height:1.35; margin-top:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:keep-all; overflow-wrap:anywhere; }
+  .busy .task { color:var(--text); }
+  .lost .task { color:#ffb3b3; }
+  #leadWrap .name { font-size:17px; }
+  #leadWrap .mins, #leadWrap .task { font-size:13px; }
+  #leadWrap .top .mins { margin-left:auto; margin-top:0; }
+
+  .ln { fill:none; stroke:var(--gray); stroke-width:2; stroke-dasharray:5 5; }
+  .ln.on { stroke:var(--green); stroke-width:3; stroke-dasharray:none; opacity:.55; }
+  .ln.flow { stroke:#b6ffd6; stroke-width:3; stroke-dasharray:6 14; animation:flow .9s linear infinite; }
+  .ln.cut { stroke:var(--red); opacity:.6; }
+  @keyframes flow { to { stroke-dashoffset:-20; } }
+
+  h2 { font-size:14px; color:var(--dim); margin:16px 0 4px; font-weight:normal; }
+  .log { list-style:none; margin:0; padding:0; font-size:13px; }
+  .log li { padding:5px 0; border-bottom:1px solid var(--line); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .log time { color:var(--dim); margin-right:7px; font-variant-numeric:tabular-nums; }
+  #msg { display:none; margin-top:40px; text-align:center; color:var(--dim); font-size:16px; line-height:1.6; }
+  body.noTopic #msg { display:block; }
+  body.noTopic #main { display:none; }
+  #empty { color:var(--dim); font-size:13px; margin-top:6px; }
+</style>
+</head>
+<body>
+<header><h1>직원 사무실</h1><span id="duty" class="off">쉬는 중</span><span id="clock"></span><div id="conn">연결하는 중…</div></header>
+<div id="msg">주소 끝에 <b>#주제 이름</b>이 필요해요.<br>받은 주소를 그대로 열어 주세요.</div>
+<div id="main">
+  <div id="lostNote"></div>
+  <div class="plan">
+    <div class="row"><span id="planName">계획표</span><b id="planNum">-</b></div>
+    <div class="bar"><i id="planBar"></i></div>
+    <div id="leftLine"></div>
+  </div>
+  <div id="empty" hidden>아직 받은 기록이 없어요. 출근하면 여기에 직원들이 나타나요.</div>
+
+  <div id="org">
+    <svg id="lines"></svg>
+    <div class="tier"><div id="ceo"><div class="who">대표 님</div><div class="what">결정 · 빌드 · 콘솔</div></div></div>
+    <div class="tier"><div id="leadWrap"></div></div>
+    <div class="rowLabel" id="lbMake">만드는 줄</div>
+    <div id="rowMake"></div>
+    <div class="rowLabel" id="lbHelp">돕는 줄</div>
+    <div id="rowHelp"></div>
+  </div>
+
+  <h2>최근 기록</h2>
+  <ul class="log" id="log"></ul>
+</div>
+
+<script>
+(function(){
+  var DESKS = ["팀장","개발","QA","디자인","아트·영상","밸런스","문구","운영"];
+  var MAKE = ["개발","QA","디자인","아트·영상"];
+  var HELP = ["밸런스","문구","운영"];
+  var LOST_MS = 10 * 60 * 1000;   // 출근 중 마지막 기록이 10분 넘게 없으면 '연락 끊김'
+  var BASE = "https://ntfy.sh/";
+
+  function pad(n){ return (n<10?"0":"")+n; }
+  function hm(ms){ var d=new Date(ms); return pad(d.getHours())+":"+pad(d.getMinutes()); }
+  function esc(s){ return String(s||"").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+  function span(ms){ var m=Math.max(0,Math.floor(ms/60000)); return m<60? m+"분" : Math.floor(m/60)+"시간 "+(m%60)+"분"; }
+  function ago(ms){ return span(Date.now()-ms); }
+  function setHtml(el, html){ if(el && el._h!==html){ el._h=html; el.innerHTML=html; return true; } return false; }
+  function $(id){ return document.getElementById(id); }
+
+  // 주제 이름 = 주소 # 뒤 (화면·제목·기록 어디에도 보여 주지 않음)
+  var topic = (location.hash||"").replace(/^#/,"").trim();
+  if(!/^[A-Za-z0-9_-]{8,64}$/.test(topic)){ topic=""; document.body.classList.add("noTopic"); $("conn").textContent=""; }
+
+  var S = null;          // 마지막으로 받은 상태
+  var lastId = "";       // 마지막으로 받은 ntfy 글 번호 (다시 연결할 때 놓친 것부터)
+  var lastHeard = 0;     // 서버에서 마지막으로 무언가(글·keepalive) 받은 시각
+  var es = null, retryTimer = null;
+
+  // 짧은 열쇠 JSON → 화면용 모양 (시각은 초 → 밀리초)
+  function decode(m){
+    var o; try { o=JSON.parse(m); } catch(e){ return null; }
+    if(!o || o.v!==1) return null;
+    var ms=function(x){ return (x||0)*1000; };
+    var p=o.p||["",0,0];
+    return {
+      onDuty: !!o.on, shiftStart: ms(o.ss), lastEventAt: ms(o.le), updated: ms(o.u),
+      plan: {label:p[0], done:p[1], total:p[2]},
+      plans: (o.ps||[]).map(function(x){ return {label:x[0], left:x[1]}; }),
+      backlogLeft: o.bl,
+      desks: (o.d||[]).map(function(d){ return {name:d[0], busy:!!d[1], task:d[2], start:ms(d[3]), count:d[4], last:d[5], lastAt:ms(d[6])}; }),
+      log: (o.g||[]).map(function(l){ return {t:ms(l[0]), text:l[1]}; })
+    };
+  }
+  function accept(ev){
+    if(!ev || ev.event!=="message" || !ev.message) return;
+    var st=decode(ev.message);
+    if(!st) return;
+    if(ev.id) lastId=ev.id;
+    if(S && st.updated < S.updated) return;  // 늦게 도착한 예전 글은 무시
+    S=st; render();
+  }
+
+  function deskHtml(d, lost, id){
+    var cls, mins, task;
+    if(lost){
+      cls="lost"; mins="확인 안 됨";
+      task= d.busy? "마지막으로 맡은 일: "+d.task : (d.last? "마지막: "+d.last : "기록 없음");
+    } else if(d.busy){
+      cls="busy"; mins=ago(d.start)+"째 일하는 중";
+      task=d.task+(d.count>1?" 외 "+(d.count-1)+"건":"");
+    } else {
+      cls="idle"; mins=d.lastAt? "쉬는 중 · "+hm(d.lastAt) : "쉬는 중";
+      task=d.note? d.note : (d.last? d.last : "아직 일 없음");
+    }
+    return '<div class="desk '+cls+'" id="'+id+'"><div class="top"><span class="lamp"></span><span class="name">'+esc(d.name)+'</span>'+
+           (id==="c_팀장"? '<span class="mins">'+esc(mins)+'</span></div>' : '</div><div class="mins">'+esc(mins)+'</div>')+
+           '<div class="task">'+esc(task)+'</div></div>';
+  }
+
+  var lastKey="";
+  function render(){
+    var now=Date.now(), nd=new Date(now);
+    $("clock").textContent=pad(nd.getHours())+":"+pad(nd.getMinutes())+":"+pad(nd.getSeconds());
+    if(!topic) return;
+    $("empty").hidden=!!S;
+    var st=S||{};
+    var on=!!st.onDuty, last=st.lastEventAt||0;
+    var lost= on && last>0 && (now-last)>LOST_MS;
+    document.body.classList.toggle("lost", lost);
+
+    var duty=$("duty");
+    if(lost){
+      duty.className="lost"; duty.textContent="연락 끊김";
+      $("lostNote").textContent="팀장 기록이 "+ago(last)+" 동안 없어요 (마지막 "+hm(last)+"). 팀장 창이 닫혔는지 확인해 주세요.";
+    } else {
+      duty.className=on?"on":"off";
+      duty.textContent=on? "출근 중 · "+ago(st.shiftStart)+"째" : "쉬는 중";
+    }
+
+    var p=st.plan||{label:"",done:0,total:0};
+    $("planName").textContent=p.label? "지금 계획표: "+p.label : "계획표";
+    $("planNum").textContent=p.total? p.done+" / "+p.total+" 끝" : "-";
+    $("planBar").style.width=(p.total? Math.round(p.done*100/p.total):0)+"%";
+    var parts=[];
+    (st.plans||[]).forEach(function(x){ if(x.left>0) parts.push(esc(x.label)+" <b>"+x.left+"</b>"); });
+    if(st.backlogLeft!=null) parts.push("큰 할 일 <b>"+st.backlogLeft+"</b>");
+    setHtml($("leftLine"), parts.length? "남은 일: "+parts.join(" · ") : "");
+
+    var list=st.desks||[];
+    var by={}; list.forEach(function(d){ by[d.name]=d; });
+    function get(n){ return by[n]||{name:n,busy:false}; }
+    var lead=get("팀장");
+    var staffBusy=list.filter(function(d){ return d.name!=="팀장" && d.busy; }).length;
+    if(!lead.busy && staffBusy && !lost) lead={name:lead.name,busy:false,note:"직원 "+staffBusy+"명 일하는 중 — 결과 기다림",lastAt:lead.lastAt};
+    var changed=setHtml($("leadWrap"), deskHtml(lead,lost,"c_팀장"));
+    var mk=""; MAKE.forEach(function(n){ mk+=deskHtml(get(n),lost,"c_"+n); });
+    var hp=""; HELP.forEach(function(n){ hp+=deskHtml(get(n),lost,"c_"+n); });
+    changed=setHtml($("rowMake"), mk) || changed;
+    changed=setHtml($("rowHelp"), hp) || changed;
+    var key=DESKS.map(function(n){ return get(n).busy?1:0; }).join("")+(lost?"L":"")+window.innerWidth;
+    if(changed || key!==lastKey){ lastKey=key; drawLines(by, lost); }
+
+    var lh="";
+    (st.log||[]).slice(0,10).forEach(function(l){ lh+='<li><time>'+hm(l.t)+'</time>'+esc(l.text)+'</li>'; });
+    setHtml($("log"), lh);
+
+    // 연결 상태 한 줄
+    var c=$("conn"), live= es && es.readyState===1 && (now-lastHeard)<100000;
+    c.className= live? "" : "bad";
+    c.textContent= (live? "실시간 연결됨" : "다시 연결하는 중…")+(S? " · 마지막 소식 "+hm(S.updated) : "");
+  }
+
+  // 선: 팀장 아래 가운데 → 세로 줄기(만드는 줄 2칸 사이 틈) → 만드는 줄은 옆으로, 돕는 줄은 가로선에서 아래로
+  function box(el, org){ var r=el.getBoundingClientRect(); return {l:r.left-org.left, r:r.right-org.left, t:r.top-org.top, b:r.bottom-org.top, cx:(r.left+r.right)/2-org.left, cy:(r.top+r.bottom)/2-org.top}; }
+  function drawLines(by, lost){
+    var svg=$("lines"), orgEl=$("org");
+    var org=orgEl.getBoundingClientRect();
+    svg.setAttribute("viewBox","0 0 "+org.width+" "+org.height);
+    var ceo=$("ceo"), leadEl=$("c_팀장");
+    if(!ceo || !leadEl) return;
+    var C=box(ceo,org), L=box(leadEl,org);
+    var cut= lost? " cut" : "";
+    var gray='<path class="ln'+cut+'" d="M'+C.cx+' '+C.b+' V'+L.t+'"/>', green="";
+    var mkBottom=0; MAKE.forEach(function(n){ var e=$("c_"+n); if(e) mkBottom=Math.max(mkBottom, box(e,org).b); });
+    var hpLabelTop=$("lbHelp").getBoundingClientRect().top-org.top;
+    var bus=(mkBottom+hpLabelTop)/2;
+    var x=L.cx;
+    function add(n, d){
+      gray+='<path class="ln'+cut+'" d="'+d+'"/>';
+      if(!lost && by[n] && by[n].busy) green+='<path class="ln on" d="'+d+'"/><path class="ln flow" d="'+d+'"/>';
+    }
+    MAKE.forEach(function(n){
+      var e=$("c_"+n); if(!e) return;
+      var b=box(e,org);
+      add(n, "M"+x+" "+L.b+" V"+b.cy+" H"+(b.cx<x? b.r : b.l));
+    });
+    HELP.forEach(function(n){
+      var e=$("c_"+n); if(!e) return;
+      var b=box(e,org);
+      add(n, "M"+x+" "+L.b+" V"+bus+" H"+b.cx+" V"+b.t);
+    });
+    var html=gray+green;
+    if(svg._h!==html){ svg._h=html; svg.innerHTML=html; }
+  }
+  window.addEventListener("resize", function(){ lastKey=""; render(); });
+
+  // ===== 데이터: 처음엔 마지막 상태(poll), 그다음 실시간(sse), 끊기면 다시 연결 =====
+  function poll(since, then){
+    var xhr=new XMLHttpRequest();
+    xhr.open("GET", BASE+encodeURIComponent(topic)+"/json?poll=1&since="+since);
+    xhr.timeout=15000;
+    xhr.onload=function(){
+      var got=false;
+      if(xhr.status===200){
+        (xhr.responseText||"").split("\n").forEach(function(line){
+          if(!line.trim()) return;
+          try { var ev=JSON.parse(line); if(ev.event==="message"){ got=true; accept(ev); } } catch(e){}
+        });
+      }
+      then(got);
+    };
+    xhr.onerror=xhr.ontimeout=function(){ then(false); };
+    xhr.send();
+  }
+  function connect(){
+    if(retryTimer){ clearTimeout(retryTimer); retryTimer=null; }
+    if(es){ try { es.close(); } catch(e){} es=null; }
+    if(typeof EventSource==="undefined"){ return; }
+    var url=BASE+encodeURIComponent(topic)+"/sse"+(lastId? "?since="+encodeURIComponent(lastId) : "");
+    var src=new EventSource(url);
+    es=src;
+    src.onopen=function(){ lastHeard=Date.now(); render(); };
+    src.onmessage=function(e){ lastHeard=Date.now(); try { accept(JSON.parse(e.data)); } catch(x){} };
+    src.addEventListener("keepalive", function(){ lastHeard=Date.now(); });
+    src.addEventListener("open", function(){ lastHeard=Date.now(); });
+    src.onerror=function(){
+      render();
+      if(src.readyState===2){ retry(5000); }  // 브라우저가 포기했으면 5초 뒤 직접 다시
+    };
+  }
+  function retry(ms){ if(!retryTimer) retryTimer=setTimeout(function(){ retryTimer=null; connect(); }, ms); }
+  // 오래 아무 소식이 없으면(서버는 45초마다 keepalive) 다시 연결
+  setInterval(function(){
+    if(!topic) return;
+    if(!es || es.readyState===2 || Date.now()-lastHeard>100000) connect();
+  }, 20000);
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState==="visible" && topic){
+      if(!es || es.readyState!==1 || Date.now()-lastHeard>60000){ poll(lastId||"1h", function(){ connect(); }); }
+    }
+  });
+
+  if(topic){
+    poll("1h", function(got){
+      if(got){ connect(); render(); return; }
+      poll("12h", function(){ connect(); render(); });   // 1시간 안에 없으면 서버가 가진 만큼(12시간)
+    });
+  }
+  render();
+  setInterval(render, 1000);
+})();
+</script>
+</body>
+</html>
