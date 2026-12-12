@@ -249,7 +249,7 @@
     var parts=[];
     (st.plans||[]).forEach(function(x){ if(x.left>0) parts.push(esc(x.label)+" <b>"+x.left+"</b>"); });
     if(st.backlogLeft!=null) parts.push("큰 할 일 <b>"+st.backlogLeft+"</b>");
-    setHtml($("tokLine"), tokHtml(S));
+    setHtml($("tokLine"), tokHtml(st)); // (12-13) 받기 전(S=null)에도 오류 없이 — 예전엔 여기서 멈춰 팀 칸이 안 나옴
     setHtml($("leftLine"), parts.length? "남은 일: "+parts.join(" · ") : "");
 
     var list=st.desks||[];
@@ -258,8 +258,8 @@
     var lead=get("팀장");
     var staffBusy=list.filter(function(d){ return d.name!=="팀장" && d.busy; }).length;
     if(!lead.busy && staffBusy && !lost) lead={name:lead.name,busy:false,note:"직원 "+staffBusy+"명 일하는 중 — 결과 기다림",lastAt:lead.lastAt};
-    var changedT=setHtml($("hqWrap"), teamHtml("hq",S));
-    changedT=setHtml($("teamRow"), teamHtml("blog",S)+teamHtml("shorts",S)) || changedT;
+    var changedT=setHtml($("hqWrap"), teamHtml("hq",st));
+    changedT=setHtml($("teamRow"), teamHtml("blog",st)+teamHtml("shorts",st)) || changedT;
     var changed=setHtml($("leadWrap"), deskHtml(lead,lost,"c_팀장")) || changedT;
     var mk=""; MAKE.forEach(function(n){ mk+=deskHtml(get(n),lost,"c_"+n); });
     var hp=""; HELP.forEach(function(n){ hp+=deskHtml(get(n),lost,"c_"+n); });
