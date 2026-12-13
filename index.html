@@ -170,7 +170,7 @@
       plans: (o.ps||[]).map(function(x){ return {label:x[0], left:x[1]}; }),
       backlogLeft: o.bl,
       desks: (o.d||[]).map(function(d){ return {name:d[0], busy:!!d[1], task:d[2], start:ms(d[3]), count:d[4], last:d[5], lastAt:ms(d[6]), model:d[7]||"", tok:d[8]||0}; }),
-      tokens: {total:(o.tk||[])[0]||0, out:(o.tk||[])[1]||0},
+      tokens: {total:(o.tk||[])[0]||0, out:(o.tk||[])[1]||0, etc:(o.tk||[])[2]||0},
       usage: o.us? {h5:o.us[0], d7:o.us[1], at:o.us[2], src:o.us[3]} : {},
       teams: (function(){ var m={}; (o.tm||[]).forEach(function(x){ m[x[0]]={text:x[1], t:ms(x[2]), hist:(x[3]||[]).map(function(h){ return [ms(h[0]),h[1]]; })}; }); return m; })(),
       shifts: (o.sh||[]).map(function(h){ return {start:ms(h[0]), total:h[1]}; }),
@@ -203,9 +203,9 @@
     function pc(v){ if(v==null) return "확인 불가"; var c=v>=90?"danger":v>=70?"hi":""; return '<b class="'+c+'">'+v+'%</b>'; }
     parts.push("사용량 5시간 "+pc(u.h5)+" · 주간 "+pc(u.d7)+(u.src? " ("+esc(u.src)+(u.at? " · "+ago(u.at*1000)+" 전":"")+")" : ""));
     var t=S.tokens||{};
-    if(t.total) parts.push("이번 출근 토큰 <b>"+tk(t.total)+"</b>");
+    if(t.total) parts.push("이번 출근 토큰 <b>"+tk(t.total)+"</b> (출력 "+tk(t.out)+(t.etc? " · 기타 도우미 "+tk(t.etc) : "")+")"); // (12-13) PC와 같게
     var sh=(S.shifts||[]).map(function(h){ var d=new Date(h.start); return (d.getMonth()+1)+"/"+d.getDate()+" "+hm(h.start)+" "+tk(h.total); });
-    if(sh.length) parts.push("지난 출근 "+sh.join(" · "));
+    if(sh.length) parts.push("지난 출근: "+sh.join(" · "));
     return parts.join("<br>");
   }
   function deskHtml(d, lost, id){
